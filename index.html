@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengalihan Gengsi Aja</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .font-serif-lux { font-family: 'Cormorant Garamond', serif; }
+        .scroll-smooth { scroll-behavior: smooth; }
+
+        /* Efek Grainy Premium */
+        .grain-texture {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%35%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+        }
+
+        /* Animasi Denyut Halus untuk Tombol Audio (Audio-Reactive Feel) */
+        @keyframes pulseMusic {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(153, 27, 27, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 0 12px 4px rgba(153, 27, 27, 0.2); }
+        }
+        .music-playing { animation: pulseMusic 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="bg-[#120F0E] text-[#EBE6DD] min-h-screen flex flex-col items-center justify-start overflow-x-hidden scroll-smooth relative grain-texture">
+
+    <canvas id="interactive-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40"></canvas>
+
+    <div class="fixed top-[-10%] left-[-10%] w-[300px] h-[300px] bg-red-950 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[15%] right-[-10%] w-[350px] h-[350px] bg-amber-950/60 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <audio id="bg-music" loop src="Download.mp4"></audio>
+
+    <div id="login-screen" class="fixed inset-0 bg-[#120F0E] z-50 flex flex-col items-center justify-center p-6 text-center transition-all duration-1000 ease-in-out grain-texture">
+        <div class="max-w-xs w-full space-y-8 relative z-10">
+            <div class="space-y-3">
+                <span class="text-[9px] tracking-[0.3em] text-red-700 font-mono block">MINI GIFT</span>
+                <h1 class="font-serif-lux text-3xl tracking-[0.15em] text-[#E6DEC9] font-light">CONFESSION</h1>
+                <p class="text-[10px] tracking-widest text-stone-500 uppercase leading-relaxed">A specialized interactive space<br>for my father</p>
+            </div>
+            
+            <div class="space-y-4 pt-2">
+                <input type="text" id="passcode-input" placeholder="TULIS PAPI DI SINI" 
+                    class="w-full bg-[#1A1614] border border-stone-850 rounded-none px-4 py-3.5 text-center text-xs tracking-[0.3em] text-[#EBE6DD] focus:outline-none focus:border-red-900/60 uppercase transition-all placeholder:text-stone-700 shadow-inner">
+                
+                <button onclick="unlockJournal()" 
+                    class="w-full bg-red-950/40 hover:bg-red-950/60 text-[#EBE6DD] py-3.5 text-[10px] tracking-[0.2em] font-medium rounded-none cursor-pointer active:scale-[0.98] transition-all border border-red-900/30 shadow-md">
+                    LOG1 + N
+                </button>
+            </div>
+            <p id="login-error" class="text-red-500/70 text-[10px] font-light tracking-widest uppercase hidden">Invalid Passcode. Try again.</p>
+        </div>
+    </div>
+
+    <div id="main-content" class="w-full max-w-sm min-h-screen flex flex-col hidden opacity-0 transition-all duration-1000 z-10 px-4 pb-16">
+        
+        <button onclick="toggleMusic()" id="music-btn" class="fixed top-6 right-4 z-40 bg-red-950/80 backdrop-blur-md border border-red-900/40 text-[8px] tracking-[0.2em] text-[#EBE6DD] px-3 py-2 rounded-none cursor-pointer music-playing active:scale-95 transition-all">
+             PLAYING
+        </button>
+
+        <header class="pt-20 pb-8 text-left border-b border-stone-900">
+            <span class="text-[8px] tracking-[0.25em] text-red-500/70 uppercase block mb-2 font-semibold font-mono"></span>
+            <h2 class="font-serif-lux text-3xl text-[#E6DEC9] font-light leading-tight">I made this just for you<br>to find the <span class="italic font-normal text-stone-400">answers</span></h2>
+        </header>
+
+        <div class="w-full mt-10 space-y-6">
+            
+            <div class="grid grid-cols-2 gap-3 w-full">
+                <div class="p-2 bg-[#1A1614] border border-red-950/40 shadow-xl flex flex-col justify-between transition-all duration-500 hover:border-red-900">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-stone-900">
+                        <img src="335236766097474710.jfif" alt="Father" class="w-full h-full object-cover contrast-105 sepia-[20%] brightness-95">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#1A1614] via-transparent to-transparent opacity-40"></div>
+                    </div>
+                    <div class="mt-2 text-left flex flex-col">
+                        <h3 class="font-serif-lux text-xs text-[#EBE6DD] tracking-wide truncate"> Ganda </h3>
+                        <span class="text-[8px] font-mono text-red-800/80 font-bold mt-0.5 tracking-wider"> Shape </span>
+                    </div>
+                </div>
+
+                <div class="p-2 bg-[#1A1614] border border-amber-950/40 shadow-xl flex flex-col justify-between transition-all duration-500 hover:border-amber-900">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-stone-900">
+                        <img src="Jeno.jfif" alt="Child" class="w-full h-full object-cover contrast-105 sepia-[20%] brightness-95">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#1A1614] via-transparent to-transparent opacity-40"></div>
+                    </div>
+                    <div class="mt-2 text-left flex flex-col">
+                        <h3 class="font-serif-lux text-xs text-[#EBE6DD] tracking-wide truncate"> Jazziel</h3>
+                        <span class="text-[8px] font-mono text-amber-700/80 font-bold mt-0.5 tracking-wider">HEART</span>
+                    </div>
+                </div>
+            </div>
+
+            <div onclick="showLyricHint()" class="py-2 text-center cursor-pointer group">
+                <span class="font-serif-lux text-xs text-stone-500 italic group-hover:text-red-400/80 transition-colors">"I know that the spades are the swords of a soldier..."</span>
+                <p id="lyric-hint" class="text-[9px] text-red-500/50 font-mono mt-1 opacity-0 transition-opacity duration-500">and I know that the diamonds mean money for this art.</p>
+            </div>
+        </div>
+
+        <div class="w-full mt-16 space-y-10">
+            <div class="space-y-4">
+                <span class="text-[8px] tracking-[0.2em] text-red-500/70 uppercase block font-semibold font-mono">Random Thoughts</span>
+                <p class="font-serif-lux text-xl text-[#E6DEC9] leading-relaxed italic font-light">
+                    "Seperti bait lagu Sting yang sedang berputar, seorang pemain kartu tidak bertaruh untuk menang, melainkan mencari <span class="text-[#EBE6DD] font-normal not-italic border-b border-red-900/40 pb-1">pola rahasia</span> di balik logika."
+                </p>
+                <p class="text-xs text-stone-400 leading-relaxed pt-2 font-light">
+                    Kita mungkin jarang bertukar kata satu sama lain dan belum memiliki potret berdua. Namun sebagai seseorang yang suka Design, Papi pasti tahu bahwa keindahan tidak selalu lahir dari susunan yang padat. Jazziel ngerasa jarak kita saat ini adalah sebuah jeda puitis—sebuah pola yang sengaja disusun rapi, bersiap untuk alur cerita hebat kita selanjutnya.
+                </p>
+            </div>
+
+            <div class="pt-8 border-t border-stone-900 space-y-4">
+                <span class="text-[8px] tracking-[0.2em] text-stone-500 uppercase block font-medium font-mono">2 Card From Me </span>
+                
+                <div class="space-y-3">
+                    <div class="group border border-red-950/20 bg-[#1D1715]/40 backdrop-blur-sm p-4 transition-all duration-300 hover:border-red-900/40">
+                        <span class="text-[9px] font-mono text-red-500/60 block mb-1"> THE DESIGN MIND </span>
+                        <p class="text-xs text-stone-400 leading-relaxed group-hover:text-stone-300 transition-colors">Jazziel menaruh rasa hormat yang besar pada cara berpikir Papi dalam memandang estetika visual. Setiap hasil karya Papi selalu punya 'jiwa' yang kuat.</p>
+                    </div>
+
+                    <div class="group border border-amber-950/20 bg-[#1D1815]/40 backdrop-blur-sm p-4 transition-all duration-300 hover:border-amber-900/40">
+                        <span class="text-[9px] font-mono text-amber-600/60 block mb-1"> THE SILENT GUARD </span>
+                        <p class="text-xs text-stone-400 leading-relaxed group-hover:text-stone-300 transition-colors">Meskipun tenang dan terkesan berjarak, pembawaan karakter Papi selalu memberikan aura figur pelindung yang berwibawa buat Jazziel.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full mt-14">
+            <div class="bg-[#1A1514] border border-red-950/30 p-6 text-center space-y-5 shadow-2xl relative overflow-hidden">
+                <span class="text-[8px] tracking-[0.2em] text-stone-500 uppercase block font-mono">LAST CARD // OUT OF CHARACTER</span>
+                <p class="font-serif-lux text-sm text-stone-400 italic">Aduh maaf dramatis banget, tapi demi gensgi ini kartu buat papi T_T</p>
+                
+                <button onclick="toggleLetter()" id="letter-btn" 
+                    class="inline-block bg-red-950/40 hover:bg-red-950/60 border border-red-900/40 text-[#EBE6DD] text-[9px] tracking-[0.2em] px-6 py-3.5 rounded-none cursor-pointer transition-all duration-300 active:scale-[0.97] shadow-md font-medium">
+                    OPEN CARD
+                </button>
+
+                <div id="secret-letter" class="max-h-0 overflow-hidden transition-all duration-1000 ease-in-out text-left text-xs text-stone-400 leading-relaxed space-y-3 pt-0 font-light">
+                    <div class="h-[1px] bg-stone-900 my-4"></div>
+                    <p class="pt-1">Halo Papi!</p>
+                    <p>Terima kasih banyak ya sudah bersedia menjadi ayah di kehidupan roleplay jazziel, walaupun interaksi kita saat ini jarang dan masih sedikit canggung (Jazz sih yang canggung hehehe).</p>
+                    <p>Jazziel harap dengan potongan kode coding jazziel yang sederhana ini, dan dipadukan dengan lagu ini, Jazziel hanya ingin menyampaikan apresiasi Jazziel secara tulus. Jazziel sangat senang bisa mengenal papi di sini...</p>
+                    <p>Semoga susunan tata letak kode jazziel serta permainan warna redup ini bisa sedikit menghibur hari-hari papi yang padat. Jika ada waktu luang, jazziel berharap papi mau bermain atau bergurau sama jazziel bareng - bareng.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-20 pt-6 border-t border-stone-900 text-center text-[8px] tracking-[0.2em] text-stone-600 uppercase font-mono">
+            <p>© 2026 Jazziel. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const CORRECT_PASSCODE = "PAPI"; 
+        const bgMusic = document.getElementById('bg-music');
+
+        // --- JAVASCRIPT CANVAS FOR INTERACTIVE LIQUID GLOW ---
+        const canvas = document.getElementById('interactive-canvas');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function handleInteraction(e) {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const color = Math.random() > 0.5 ? 'rgba(153, 27, 27, 0.08)' : 'rgba(180, 83, 9, 0.06)';
+            points.push({ x, y, radius: 10, maxRadius: 60, opacity: 1, color });
+        }
+
+        window.addEventListener('mousemove', handleInteraction);
+        window.addEventListener('touchmove', handleInteraction);
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < points.length; i++) {
+                let p = points[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+                
+                p.radius += 1.5;
+                if (p.radius >= p.maxRadius) {
+                    points.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        function unlockJournal() {
+            const input = document.getElementById('passcode-input').value.trim().toUpperCase();
+            const loginScreen = document.getElementById('login-screen');
+            const mainContent = document.getElementById('main-content');
+            const errorMsg = document.getElementById('login-error');
+
+            if (input === CORRECT_PASSCODE) {
+                loginScreen.classList.add('opacity-0', 'pointer-events-none');
+                mainContent.classList.remove('hidden');
+                setTimeout(() => {
+                    mainContent.classList.remove('opacity-0');
+                }, 100);
+                bgMusic.play().catch(e => console.log("Music rules deferred"));
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-btn');
+            if (bgMusic.paused) {
+                bgMusic.play();
+                btn.innerText = " PLAYING";
+                btn.classList.add('music-playing');
+            } else {
+                bgMusic.pause();
+                btn.innerText = " MUTED";
+                btn.classList.remove('music-playing');
+            }
+        }
+
+        function toggleLetter() {
+            const letter = document.getElementById('secret-letter');
+            const btn = document.getElementById('letter-btn');
+            
+            if (letter.classList.contains('max-h-0')) {
+                letter.classList.replace('max-h-0', 'max-h-[600px]');
+                letter.classList.replace('pt-0', 'pt-2');
+                btn.innerText = "CLOSE MEMO";
+            } else {
+                letter.classList.replace('max-h-[600px]', 'max-h-0');
+                letter.classList.replace('pt-2', 'pt-0');
+                btn.innerText = "OPEN MEMO";
+            }
+        }
+
+        function showLyricHint() {
+            const hint = document.getElementById('lyric-hint');
+            hint.classList.toggle('opacity-0');
+        }
+    </script>
+</body>
+</html>
